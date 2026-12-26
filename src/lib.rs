@@ -26,28 +26,41 @@ impl RangeSpec {
 /// Parses POSIX cut range lists such as "1,3-5", "2-", "-4", or whitespace-separated "1 2".
 pub fn parse_ranges(spec: &str) -> Result<Vec<RangeSpec>, String> {
     let mut ranges = Vec::new();
-    for token in spec.split(|c: char| c == ',' || c.is_whitespace()).filter(|s| !s.is_empty()) {
+    for token in spec
+        .split(|c: char| c == ',' || c.is_whitespace())
+        .filter(|s| !s.is_empty())
+    {
         if let Some((left, right)) = token.split_once('-') {
             let start = if left.is_empty() {
                 1
             } else {
-                left.parse::<usize>().map_err(|_| format!("invalid range start: '{token}'"))?
+                left.parse::<usize>()
+                    .map_err(|_| format!("invalid range start: '{token}'"))?
             };
             let end = if right.is_empty() {
                 None
             } else {
-                Some(right.parse::<usize>().map_err(|_| format!("invalid range end: '{token}'"))?)
+                Some(
+                    right
+                        .parse::<usize>()
+                        .map_err(|_| format!("invalid range end: '{token}'"))?,
+                )
             };
             if start == 0 || end.is_some_and(|e| e == 0 || e < start) {
                 return Err(format!("invalid decreasing or zero range: '{token}'"));
             }
             ranges.push(RangeSpec { start, end });
         } else {
-            let idx = token.parse::<usize>().map_err(|_| format!("invalid field index: '{token}'"))?;
+            let idx = token
+                .parse::<usize>()
+                .map_err(|_| format!("invalid field index: '{token}'"))?;
             if idx == 0 {
                 return Err("fields are numbered from 1".to_string());
             }
-            ranges.push(RangeSpec { start: idx, end: Some(idx) });
+            ranges.push(RangeSpec {
+                start: idx,
+                end: Some(idx),
+            });
         }
     }
     if ranges.is_empty() {

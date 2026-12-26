@@ -6,7 +6,11 @@ use clap::Parser;
 use cli_cut::{CutOptions, cut_stream, parse_ranges};
 
 #[derive(Parser, Debug)]
-#[command(name = "cli-cut", version, about = "Remove sections from each line of files or stdin")]
+#[command(
+    name = "cli-cut",
+    version,
+    about = "Remove sections from each line of files or stdin"
+)]
 struct Cli {
     /// Select only these fields (e.g. -f1,3-5 or -f"1 2")
     #[arg(short = 'f', long = "fields", required = true)]
@@ -40,7 +44,11 @@ fn main() -> ExitCode {
         only_delimited: cli.only_delimited,
     };
 
-    let inputs = if cli.files.is_empty() { vec!["-".to_string()] } else { cli.files };
+    let inputs = if cli.files.is_empty() {
+        vec!["-".to_string()]
+    } else {
+        cli.files
+    };
     let stdout = io::stdout();
     let mut writer = BufWriter::new(stdout.lock());
     let mut had_error = false;
@@ -63,5 +71,9 @@ fn main() -> ExitCode {
     }
 
     let _ = writer.flush();
-    if had_error { ExitCode::FAILURE } else { ExitCode::SUCCESS }
+    if had_error {
+        ExitCode::FAILURE
+    } else {
+        ExitCode::SUCCESS
+    }
 }

@@ -44,8 +44,5 @@ pub fn run_cut(input: &str, fields: &str, delimiter: &str, only_delimited: bool)
     let mut out = Vec::new();
     let _ = cut_stream(Cursor::new(input.as_bytes()), &mut out, &opts);
     let output = String::from_utf8_lossy(&out);
-    format!(
-        "{\"ok\":true,\"output\":\"{}\"}",
-        escape_json(&output)
-    )
+    format!("{\"ok\":true,\"output\":\"{}\"}", escape_json(&output))
 }
