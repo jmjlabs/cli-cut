@@ -1,5 +1,8 @@
 use std::io::{self, BufRead, Write};
 
+#[cfg(feature = "wasm")]
+pub mod wasm;
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct RangeSpec {
     /// 1-based inclusive start
